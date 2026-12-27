@@ -36,7 +36,7 @@ resource "oci_core_instance" "homelab" {
   create_vnic_details {
     subnet_id        = oci_core_subnet.public.id
     assign_public_ip = true
-    display_name     = "${var.vm_display_name}-vnic"
+    display_name     = "${var.vm_display_name}"
   }
 
   source_details {
@@ -65,7 +65,7 @@ resource "oci_core_instance" "homelab" {
   }
 
   lifecycle {
-    ignore_changes = [source_details[0].source_id]
+    ignore_changes = [source_details[0].source_id, metadata["user_data"]]
   }
 }
 
@@ -78,7 +78,7 @@ resource "oci_core_instance" "micro" {
   create_vnic_details {
     subnet_id        = oci_core_subnet.public.id
     assign_public_ip = true
-    display_name     = "${var.micro_vm_display_name}-vnic"
+    display_name     = "${var.micro_vm_display_name}"
   }
 
   source_details {
@@ -106,6 +106,6 @@ resource "oci_core_instance" "micro" {
   }
 
   lifecycle {
-    ignore_changes = [source_details[0].source_id]
+    ignore_changes = [source_details[0].source_id, metadata["user_data"]]
   }
 }
