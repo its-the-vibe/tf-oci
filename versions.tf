@@ -1,10 +1,8 @@
 terraform {
-  required_version = ">= 1.12.0"
+  required_version = ">= 1.17.0"
 
-  # Update bucket and namespace before running `terraform init`.
   backend "oci" {
     bucket              = "oci-tfstate"
-    namespace           = "REPLACE_WITH_NAMESPACE"
     key                 = "platform/terraform.tfstate"
     region              = "uk-london-1"
     config_file_profile = "DEFAULT"
@@ -13,7 +11,7 @@ terraform {
   required_providers {
     oci = {
       source  = "oracle/oci"
-      version = "~> 7.0"
+      version = "~> 10.1"
     }
   }
 }

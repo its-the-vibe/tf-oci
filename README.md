@@ -15,6 +15,7 @@ oci-homelab-starter/
 ├── network.tf
 ├── compute.tf
 ├── outputs.tf
+├── backend.hcl.example
 ├── terraform.tfvars.example
 └── scripts/
     └── create-state-bucket.sh
@@ -68,7 +69,11 @@ oci os bucket create \
    cp terraform.tfvars.example terraform.tfvars
    ```
 2. Fill in `tenancy_ocid`, `compartment_ocid`, `user_ocid`, `fingerprint`, `ssh_public_key_path`, and `tailscale_auth_key`.
-3. Update `versions.tf` (`backend "oci"`) with your `namespace` and `bucket` (`oci-tfstate`).
+3. Create a local backend config from the example and set your OCI namespace:
+   ```bash
+   cp backend.hcl.example backend.local.hcl
+   ```
+   Replace `REPLACE_WITH_NAMESPACE` in `backend.local.hcl`. This file is ignored by Git.
 4. Check whether **Ubuntu 26.04 LTS** (`VM.Standard.A1.Flex`, `uk-london-1`) is published in your tenancy catalog:
    ```bash
    TENANCY_OCID=$(awk -F= '/^tenancy=/{gsub(/^[ 	]+|[ 	]+$/, "", $2); print $2}' ~/.oci/config)
@@ -87,7 +92,7 @@ oci os bucket create \
 ## Step 3: Initialize, Plan, and Apply
 
 ```bash
-terraform init
+terraform init -backend-config=backend.local.hcl
 terraform plan
 terraform apply
 ```

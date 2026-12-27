@@ -10,14 +10,14 @@ resource "oci_core_vcn" "homelab" {
 }
 
 resource "oci_core_internet_gateway" "igw" {
-  compartment_id = var.compartment_id
+  compartment_id = var.compartment_ocid
   vcn_id         = oci_core_vcn.homelab.id
   display_name   = "homelab-igw"
   enabled        = true
 }
 
 resource "oci_core_route_table" "public" {
-  compartment_id = var.compartment_id
+  compartment_id = var.compartment_ocid
   vcn_id         = oci_core_vcn.homelab.id
   display_name   = "homelab-public-rt"
 
@@ -29,7 +29,7 @@ resource "oci_core_route_table" "public" {
 }
 
 resource "oci_core_security_list" "tailscale_only" {
-  compartment_id = var.compartment_id
+  compartment_id = var.compartment_ocid
   vcn_id         = oci_core_vcn.homelab.id
   display_name   = "homelab-tailscale-only-sl"
 
@@ -50,7 +50,7 @@ resource "oci_core_security_list" "tailscale_only" {
 }
 
 resource "oci_core_subnet" "public" {
-  compartment_id             = var.compartment_id
+  compartment_id             = var.compartment_ocid
   vcn_id                     = oci_core_vcn.homelab.id
   cidr_block                 = "10.0.1.0/24"
   display_name               = "homelab-public-subnet"
