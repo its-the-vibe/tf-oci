@@ -4,6 +4,7 @@ A general-purpose starter Terraform configuration for **Oracle Cloud Infrastruct
 - **Terraform 1.12+** with the native `oci` Object Storage backend (portable to OpenTofu later)
 - **Tailscale-first networking** (no public SSH or HTTPS ports; UDP `41641` for direct WireGuard peers)
 - **General-purpose Ampere A1** (`VM.Standard.A1.Flex`, `linux/arm64`) running **Ubuntu 26.04 LTS**
+- **Additional Tailscale-accessible VM** (`VM.Standard.E2.1.Micro`, `linux/amd64`)
 - **Thin `cloud-init` bootstrap** (Tailscale enrollment + base OS tools; K3s/Docker/GHCR workloads managed separately)
 
 ## Project Structure
@@ -26,7 +27,7 @@ oci-homelab-starter/
 1. **OCI API signing key & `~/.oci/config`** with a `[DEFAULT]` profile for `uk-london-1`.
 2. **SSH keypair** (e.g., `~/.ssh/id_ed25519` and `~/.ssh/id_ed25519.pub`).
 3. **OCI CLI** (`brew install oci-cli`) for creating the initial state bucket and checking image OCIDs.
-4. **Tailscale auth key** (generate in the Tailscale Admin Console; prefer short-lived/reusable-with-expiry-disabled-after-boot or rotated after provisioning).
+4. **Reusable Tailscale auth key** for enrolling both VMs (generate in the Tailscale Admin Console, then rotate or revoke it after provisioning).
 
 ## Step 1: Create the Initial State Bucket (Out-of-Band)
 
@@ -69,7 +70,7 @@ oci os bucket create \
    cp terraform.tfvars.example terraform.tfvars
    ```
 2. Fill in `tenancy_ocid`, `compartment_ocid`, `user_ocid`, `fingerprint`, `ssh_public_key_path`, and `tailscale_auth_key`.
-   Set `name_prefix` to customize OCI network resource display names; `vm_display_name` is configured separately.
+   Set `name_prefix` to customize OCI network resource display names; `vm_display_name` and `micro_vm_display_name` configure the VM display names separately.
 3. Create a local backend config from the example and set your OCI namespace:
    ```bash
    cp backend.hcl.example backend.local.hcl
@@ -89,6 +90,7 @@ oci os bucket create \
    ```
    - If a 26.04 image is returned, you can optionally set `ubuntu_image_ocid` in `terraform.tfvars` to pin it and avoid drift.
    - If no 26.04 image is listed yet in `uk-london-1`, set `ubuntu_operating_system_version = "24.04"` in `terraform.tfvars` (or pin a 24.04 image OCID).
+   - Repeat the image query with `--shape "VM.Standard.E2.1.Micro"` for the x86-64 VM. Both instances use `ubuntu_operating_system_version`; optionally pin the micro image separately with `micro_ubuntu_image_ocid`. The shape and image must be available in the selected availability domain.
 
 ## Step 3: Initialize, Plan, and Apply
 
@@ -111,10 +113,12 @@ terraform apply
   cloud-init status --wait
   tailscale ip -4
   ```
+- Connect to either VM directly over Tailscale using its tailnet IP or MagicDNS hostname. Your tailnet policy must allow the connection.
 
 ## Notes & Hygiene
 
 - **No public SSH/HTTPS:** Public `22` and `443` are omitted in `network.tf`. Keep OCI Cloud Shell / Console Connection handy for recovery.
-- **State hygiene:** `tailscale_auth_key` passed via `user_data` is stored in Terraform state; rotate or revoke it after initial enrollment.
+- **State hygiene:** The Tailscale auth key passed via `user_data` is stored in Terraform state; rotate or revoke it after both VMs enroll.
+- **Capacity and cost:** Availability of E2 micro capacity is not guaranteed. Its CPU and memory are fixed by the shape, and its boot volume is 50 GB, independent of the homelab VM's `boot_volume_size_in_gbs`. Check OCI Always Free limits and pricing for your tenancy before applying.
 - **Resizing:** Changing `ocpus` or `memory_in_gbs` on `VM.Standard.A1.Flex` is an in-place update in Terraform, but OCI reboots the VM.
 - **Future OpenTofu migration:** Keep HCL portable; if you migrate to OpenTofu and use S3-compatible state endpoints instead of Terraform's native `oci` backend, revisit backend configuration during migration.

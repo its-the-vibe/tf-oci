@@ -54,6 +54,12 @@ variable "vm_display_name" {
   default     = "homelab-vm"
 }
 
+variable "micro_vm_display_name" {
+  type        = string
+  description = "Display name for the E2 micro VM"
+  default     = "homelab-micro"
+}
+
 variable "ocpus" {
   type        = number
   description = "Ampere A1 OCPUs"
@@ -68,7 +74,7 @@ variable "memory_in_gbs" {
 
 variable "boot_volume_size_in_gbs" {
   type        = number
-  description = "Boot volume size in GB"
+  description = "Homelab VM boot volume size in GB"
   default     = 50
 }
 
@@ -81,6 +87,12 @@ variable "ubuntu_operating_system_version" {
 variable "ubuntu_image_ocid" {
   type        = string
   description = "Optional pinned Ubuntu image OCID to prevent drift"
+  default     = ""
+}
+
+variable "micro_ubuntu_image_ocid" {
+  type        = string
+  description = "Optional pinned x86-64 Ubuntu image OCID for the E2 micro VM"
   default     = ""
 }
 

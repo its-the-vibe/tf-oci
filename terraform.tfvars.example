@@ -9,6 +9,7 @@ availability_domain_index = 0
 ssh_public_key_path       = "~/.ssh/id_ed25519.pub"
 name_prefix               = "homelab"
 vm_display_name           = "homelab-vm"
+micro_vm_display_name     = "homelab-micro"
 
 ocpus                   = 1
 memory_in_gbs           = 6
@@ -16,6 +17,7 @@ boot_volume_size_in_gbs = 50
 
 ubuntu_operating_system_version = "26.04"
 # ubuntu_image_ocid = "ocid1.image.oc1.uk-london-1.aaaa..."
+# micro_ubuntu_image_ocid = "ocid1.image.oc1.uk-london-1.bbbb..."
 
 tailscale_auth_key   = "tskey-auth-REPLACE_ME"
 tailscale_accept_dns = true
