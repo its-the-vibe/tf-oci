@@ -42,6 +42,12 @@ variable "ssh_public_key_path" {
   default     = "~/.ssh/id_ed25519.pub"
 }
 
+variable "name_prefix" {
+  type        = string
+  description = "Prefix for OCI network resource display names"
+  default     = "homelab"
+}
+
 variable "vm_display_name" {
   type        = string
   description = "Display name for the general-purpose OCI VM"

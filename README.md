@@ -69,6 +69,7 @@ oci os bucket create \
    cp terraform.tfvars.example terraform.tfvars
    ```
 2. Fill in `tenancy_ocid`, `compartment_ocid`, `user_ocid`, `fingerprint`, `ssh_public_key_path`, and `tailscale_auth_key`.
+   Set `name_prefix` to customize OCI network resource display names; `vm_display_name` is configured separately.
 3. Create a local backend config from the example and set your OCI namespace:
    ```bash
    cp backend.hcl.example backend.local.hcl

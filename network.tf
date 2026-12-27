@@ -5,21 +5,21 @@ data "oci_identity_availability_domains" "ads" {
 resource "oci_core_vcn" "homelab" {
   compartment_id = var.compartment_ocid
   cidr_blocks    = ["10.0.0.0/16"]
-  display_name   = "homelab-vcn"
-  dns_label      = "homelabvcn"
+  display_name   = "${var.name_prefix}-vcn"
+  dns_label      = "${var.name_prefix}vcn"
 }
 
 resource "oci_core_internet_gateway" "igw" {
   compartment_id = var.compartment_ocid
   vcn_id         = oci_core_vcn.homelab.id
-  display_name   = "homelab-igw"
+  display_name   = "${var.name_prefix}-igw"
   enabled        = true
 }
 
 resource "oci_core_route_table" "public" {
   compartment_id = var.compartment_ocid
   vcn_id         = oci_core_vcn.homelab.id
-  display_name   = "homelab-public-rt"
+  display_name   = "${var.name_prefix}-public-rt"
 
   route_rules {
     destination       = "0.0.0.0/0"
@@ -31,7 +31,7 @@ resource "oci_core_route_table" "public" {
 resource "oci_core_security_list" "tailscale_only" {
   compartment_id = var.compartment_ocid
   vcn_id         = oci_core_vcn.homelab.id
-  display_name   = "homelab-tailscale-only-sl"
+  display_name   = "${var.name_prefix}-tailscale-only-sl"
 
   egress_security_rules {
     protocol    = "all"
@@ -53,7 +53,7 @@ resource "oci_core_subnet" "public" {
   compartment_id             = var.compartment_ocid
   vcn_id                     = oci_core_vcn.homelab.id
   cidr_block                 = "10.0.1.0/24"
-  display_name               = "homelab-public-subnet"
+  display_name               = "${var.name_prefix}-public-subnet"
   dns_label                  = "pubsubnet"
   route_table_id             = oci_core_route_table.public.id
   security_list_ids          = [oci_core_security_list.tailscale_only.id]
